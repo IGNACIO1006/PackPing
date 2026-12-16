@@ -2845,164 +2845,73 @@ const serviceName =
   tracking.shipment_type ||
   carrierName;
 
-const timelineHTML = recentCheckpoints.length
-  ? recentCheckpoints.map(checkpoint => {
-
-     const text =
-  checkpoint.subtag_message ||
-  checkpoint.message ||
-  statusNames[checkpoint.tag] ||
-  "Actualización del envío";
-
-let stage =
-  getTrackingStage(tracking, checkpoint);
-
-// Colores específicos para eventos de Correo Uruguayo
-if (
-  String(tracking.slug || "")
-    .toLowerCase()
-    .includes("correo uruguayo")
-) {
-  const correoText = String(text)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase();
-
-  // VERDE = entregado
-  if (
-    /ENTREGADO|ENTREGADA|ENTREGA AL DESTINATARIO/.test(correoText)
-  ) {
-    stage = "delivered";
-  }
-
-  // AZUL = llegó al país / proceso internacional
-  else if (
-    /ARRIBO AL PAIS|LLEGADA AL PAIS|LLEGO AL PAIS|ARRIBO A URUGUAY|ADUANA|CENTRO INTERNACIONAL/.test(correoText)
-  ) {
-    stage = "destination";
-  }
-
-  // GRIS = información inicial / ingreso al correo
-  else if (
-    /INGRESO A CORREO URUGUAYO|INFORMACION RECIBIDA|PREAVISO|ADMISION/.test(correoText)
-  ) {
-    stage = "waiting";
-  }
-
-  // AMARILLO = recepción, tránsito, clasificación, distribución, etc.
-  else {
-    stage = "transit";
-  }
+// PackPing · Recorrido
+const ppEvents = [...checkpoints].reverse();
+const ppLabels = new Map([
+ ["processed at","Procesado en la planta"],
+ ["shipment has departed from a dhl facility","Salió de la planta de DHL"],
+ ["arrived at dhl delivery facility","Llegó al centro de distribución de DHL"],
+ ["on hold awaiting for payment of shipment related fees","En espera del pago de cargos del envío"],
+ ["payment is received and recorded for shipment related fees","Pago de los cargos confirmado"],
+ ["shipment is out with courier for delivery","En reparto"],
+ ["out for delivery","En reparto"],["delivered","Entregado"],
+ ["shipment picked up","Retirado por el transportista"],
+ ["shipment information received","Información recibida"],
+ ["in transit","En tránsito"],["shipment on hold","En espera"]
+]);
+function ppRead(c,fallback){
+ const original=String(c?.message || c?.subtag_message || fallback).trim();
+ let title=original.replace(/\s+/g," ");
+ let place=String(c?.location || [c?.city,c?.state,c?.country_region_name].filter(Boolean).join(", ")).trim();
+ const mvd=/([ ,–-]+MONTEVIDEO\s*-\s*(?:UY-MO\s*-\s*)?URUGUAY)+$/i;
+ if(mvd.test(title)){
+   title=title.replace(mvd,"").trim();
+   if(!place || /^montevideo(?:\s*[-,]\s*(?:uy-mo|montevideo|uruguay))*$/i.test(place)) place="Montevideo, Uruguay";
+ }else if(place && title.length>place.length && title.toLowerCase().endsWith(" "+place.toLowerCase())){
+   title=title.slice(0,-place.length).trim();
+ }
+ const key=title.replace(/[.\s]+$/,"").toLowerCase();
+ const t=c?.checkpoint_time || c?.created_at || "";
+ const local=t?formatCheckpointLocalTime(t):"";
+ const uy=t?formatUruguayTime(t):"";
+ return {original,title:ppLabels.get(key)||title,place,key,time:local?local+" · hora local"+(uy && uy!==local?" ("+uy+" · Uruguay)":""):""};
 }
-
-      const eventLocation =
-        checkpoint.location ||
-        [
-          checkpoint.city,
-          checkpoint.state,
-          checkpoint.country_region_name
-        ]
-          .filter(Boolean)
-          .join(", ");
-
-      const rawTime =
-        checkpoint.checkpoint_time ||
-        checkpoint.created_at ||
-        "";
-
-      const localTime =
-        formatCheckpointLocalTime(rawTime);
-
-      const uruguayTime =
-        formatUruguayTime(rawTime);
-
-      const localPlace =
-        checkpoint.city ||
-        checkpoint.country_region_name ||
-        "";
-
-      return `
-        <li class="tracking-event stage-${stage}">
-
-          <span class="tracking-event-dot"></span>
-
-          <div class="tracking-event-title">
-            ${safe(text)}
-          </div>
-
-          ${
-            eventLocation
-              ? `
-                <div class="tracking-event-location">
-                  📍 ${safe(eventLocation)}
-                </div>
-              `
-              : ""
-          }
-
-          ${
-            localTime
-              ? `
-                <div class="event-time">
-
-                  <span class="event-time-local">
-                    🕒 ${safe(localTime)}
-                    ${
-                      localPlace
-                        ? ` · hora local en ${safe(localPlace)}`
-                        : " · hora local"
-                    }
-                  </span>
-
-                  ${
-                    uruguayTime
-                      ? `
-                        <span class="event-time-uy">
-                          (${safe(uruguayTime)} · Uruguay)
-                        </span>
-                      `
-                      : ""
-                  }
-
-                </div>
-              `
-              : ""
-          }
-
-        </li>
-      `;
-    }).join("")
-  : `
-      <li class="tracking-event stage-gray">
-
-        <span class="tracking-event-dot"></span>
-
-        <div class="tracking-event-title">
-          Esperando el primer movimiento
-        </div>
-
-      </li>
-    `;
-
-
-result.innerHTML = `
-
-  <div class="tracking-summary-card">
-
-    <div class="tracking-overline">
-
-      <span class="tracking-overline-text">
-        ${
-          tracking.tag === "Delivered"
-            ? "Seguimiento finalizado"
-            : "Seguimiento actualizado"
-        }
-      </span>
-
-    </div>
-
-
-    <div class="tracking-header-new">
+const ppLast=ppRead(latest,message);
+const ppDone=tracking.tag==="Delivered";
+const ppStep=ppDone?3:tracking.tag==="OutForDelivery" || ["out for delivery","shipment is out with courier for delivery"].includes(ppLast.key)?2:tracking.tag==="InTransit"?1:tracking.tag==="InfoReceived"?0:-1;
+const ppRows=ppEvents.map((c,i)=>{
+ const e=ppRead(c,statusNames[c.tag]||"Actualización del envío");
+ const color=c.tag==="Exception"||e.key.includes("on hold")?"#b54708":c.tag==="Delivered"||e.key==="delivered"?"#12804b":c.tag==="OutForDelivery"||e.title==="En reparto"?"#245de2":c.tag==="InTransit"?"#cd700e":"#8293ab";
+ return `<li class="pp-row" style="--point:${color}" ${i>=4?"hidden":""}>
+ <span>${safe(e.time||"Sin fecha")}</span>
+ <details><summary>${safe(e.title)}</summary><small>Mensaje original · ${safe(e.original)}</small></details>
+ <span>${safe(e.place)}</span></li>`;
+}).join("");
+result.innerHTML=`
+<style>
+#resultCard .pp-report{padding:clamp(16px,3vw,32px);background:white;border:1px solid #dce6f2;border-radius:22px;color:#142947;box-shadow:0 12px 35px #183a6910;text-align:left}
+.pp-report .tracking-header-new{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.pp-report .tracking-carrier-new{font-size:21px}
+.pp-last{margin:20px 0;padding:18px;border-radius:14px;background:#f0f6ff;color:#194ea8}
+.pp-last.done{background:#ecfaf3;color:#12633f}
+.pp-last b{display:block;font-size:19px;margin:5px 0}
+.pp-last small{font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.pp-progress{display:flex;margin:22px 0;gap:5px}
+.pp-progress span{flex:1;text-align:center;border-top:5px solid #dfe7f2;padding-top:8px;color:#607089;font:600 13px system-ui}
+.pp-progress span.on{border-color:#245de2;color:#194ea8}
+.pp-progress.done span.on{border-color:#179862;color:#12633f}
+.pp-report h3{font-size:17px;margin:24px 0 12px}
+.pp-report ul{list-style:none;margin:0;padding:0}
+.pp-report .pp-row{display:grid;grid-template-columns:1fr 1.5fr .8fr;align-items:baseline;gap:14px;padding:15px 0;border-top:1px solid #e5ebf4;font:14px/1.5 system-ui;color:#50637d}
+.pp-report .pp-row[hidden]{display:none!important}
+.pp-row summary{cursor:pointer;font-weight:650;color:#152a47}
+.pp-row summary::marker{color:var(--point)}
+.pp-row small{display:block;margin:6px 0}
+.pp-more{margin-top:12px;padding:12px 18px;border:0;background:#edf4ff;color:#174fc8;border-radius:10px;font-weight:700;cursor:pointer}
+@media(max-width:650px){.pp-report .pp-row{grid-template-columns:1fr;gap:4px}.pp-row details{grid-row:1}.pp-progress span{font-size:11px}.pp-report .tracking-header-actions{flex-wrap:wrap}}
+</style>
+<div class="tracking-summary-card pp-report">
+<div class="tracking-header-new">
 
       <div>
 
@@ -3076,61 +2985,10 @@ result.innerHTML = `
    </div>
    </div>
 
-<div class="latest-movement stage-${currentStage}">
 
-      <div class="latest-label">
-        Último movimiento
-      </div>
-
-      <div class="latest-title">
-        ${safe(message)}
-      </div>
-
-
-      ${
-        location
-          ? `
-            <div class="latest-location">
-              📍 ${safe(location)}
-            </div>
-          `
-          : ""
-      }
-
-
-      ${
-        latestLocalTime
-          ? `
-            <div class="event-time">
-
-              <span class="event-time-local">
-                🕒 ${safe(latestLocalTime)}
-                ${
-                  latestPlace
-                    ? ` · hora local en ${safe(latestPlace)}`
-                    : " · hora local"
-                }
-              </span>
-
-              ${
-                latestUruguayTime
-                  ? `
-                    <span class="event-time-uy">
-                      (${safe(latestUruguayTime)} · Uruguay)
-                    </span>
-                  `
-                  : ""
-              }
-
-            </div>
-          `
-          : ""
-      }
-
-    </div>
-
-
-    ${
+<div class="pp-last ${ppDone?"done":""}"><small>Último movimiento</small>
+<b>${safe(ppLast.title)}</b>${safe([ppLast.place,ppLast.time].filter(Boolean).join(" · "))}</div>
+${
       originName || destinationName
         ? `
           <div class="tracking-route">
@@ -3153,18 +3011,19 @@ result.innerHTML = `
     }
 
 
-    <div class="tracking-history-title">
-      Recorrido del envío
-    </div>
-
-
-    <ul class="tracking-timeline-new">
-      ${timelineHTML}
-    </ul>
-
-  </div>
-
-`;
+    
+${ppStep<0?"":`<div class="pp-progress ${ppDone?"done":""}">${["Registrado","En tránsito","En reparto","Entregado"].map((label,i)=>`<span class="${i<=ppStep?"on":""}" ${i===ppStep?'aria-current="step"':""}>${label}</span>`).join("")}</div>`}
+<h3>Recorrido del envío</h3>
+${ppRows?'<ul id="ppHistory">'+ppRows+'</ul>':"Esperando el primer movimiento"}
+${ppEvents.length>4?`<button type="button" class="pp-more" aria-controls="ppHistory" aria-expanded="false">Ver historial completo (${ppEvents.length})</button>`:""}
+</div>`;
+const ppMore=result.querySelector(".pp-more");
+if(ppMore) ppMore.onclick=()=>{
+ const open=ppMore.getAttribute("aria-expanded")==="true";
+ result.querySelectorAll(".pp-row").forEach((row,i)=>row.hidden=open&&i>=4);
+ ppMore.setAttribute("aria-expanded",String(!open));
+ ppMore.textContent=open?"Ver historial completo ("+ppEvents.length+")":"Mostrar menos";
+};
     result.classList.add("show");
 
 result.scrollIntoView({
