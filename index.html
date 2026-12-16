@@ -2017,46 +2017,57 @@ body
 
 <main>
 
-  <section class="hero" id="top">
-    <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <h1>Rastrear paquete en tiempo real</h1>
-        <p class="hero-sub"><strong>Todos tus envíos. Un solo lugar.</strong><br>
-        Buscá un paquete, seguí su recorrido y guardá tu historial, sin saltar entre las páginas de cada transportista.</p>
-       <div class="panel-demo" id="mis-envios">
-
-  <p class="panel-demo-greeting" id="myShipmentsGreeting">
-    Mis envíos
-  </p>
-<div class="shipment-filters" id="shipmentFilters">
-  <button type="button" class="shipment-filter active" data-filter="all">
-    Todos
-  </button>
-
-  <button type="button" class="shipment-filter" data-filter="active">
-    Activos
-  </button>
-
-  <button type="button" class="shipment-filter" data-filter="delivered">
-    Entregados
-  </button>
-
-  <button type="button" class="shipment-filter" data-filter="attention">
-    Atención
-  </button>
+  <section id="top" class="pp-home">
+<style>
+.pp-home{background:radial-gradient(ellipse at 80% 18%,#daeaff,transparent 52%),linear-gradient(#f5f9ff,#fff);color:#102547;font-family:Inter,system-ui,sans-serif;padding:clamp(32px,6vw,88px) 0;scroll-margin-top:90px}
+.pp-home *{box-sizing:border-box}
+.pp-shell{width:min(1140px,92%);margin:auto}
+.pp-grid{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5%}
+.pp-grid>*{min-width:0}
+.pp-home h1{font:800 clamp(40px,5vw,68px)/1.08 Inter,system-ui,sans-serif;letter-spacing:-.055em;margin:0;text-align:left;color:#102547}
+.pp-home h1 span{display:block;color:#245de2}
+.pp-intro p{font-size:18px;line-height:1.6;color:#465c78;max-width:440px;margin:22px 0}
+.pp-route{display:block;width:min(330px,95%);height:auto}
+#buscar.pp-box,#mis-envios.panel-demo{background:white;border:1px solid #dbe6f5;border-radius:24px;box-shadow:0 16px 44px #193e8010;padding:clamp(18px,3vw,34px);scroll-margin-top:100px;width:100%;max-width:none;margin:0}
+#mis-envios.panel-demo{margin-top:44px;text-align:left}
+.pp-switch{display:flex;background:#edf3fb;padding:5px;border-radius:14px;margin-bottom:24px}
+.pp-switch button{flex:1;border:none;background:transparent;color:#455b78;font:650 15px system-ui;padding:12px 0;border-radius:10px;cursor:pointer}
+.pp-switch [aria-pressed=true]{color:#174fc8;background:white;box-shadow:0 2px 6px #153b761c}
+.pp-home [hidden]{display:none!important}
+#buscar form{display:grid;gap:18px;margin:0}
+#buscar .field{display:grid;gap:8px;margin:0;min-width:0;grid-template-columns:minmax(0,1fr)}
+#buscar label{font:600 14px system-ui;text-align:left;color:#253956;margin:0}
+#buscar :is(input,select,button[type=submit]){width:100%;min-width:0;height:54px;border:1px solid #cbd8ea;border-radius:12px;background-color:white;color:#142c50;font:400 16px system-ui;padding:0 14px;margin:0}
+#buscar button[type=submit]{background:#245de2;color:white;font-weight:700;border:none;cursor:pointer;box-shadow:0 6px 16px #245de22e}
+#buscar button[type=submit]:hover{background:#184ac0}
+#buscar button:disabled{opacity:.7;cursor:wait}
+#buscar :focus-visible{outline:3px solid #7caaff;outline-offset:2px}
+#buscar p{font:400 13px/1.5 system-ui;color:#526782;text-align:center;margin:0}
+#buscar .hero-note{margin-top:16px}
+.pp-output{overflow-wrap:anywhere;scroll-margin-top:100px}
+.pp-output :is(#resultCard,#containerResult):not(:empty){margin-top:28px;scroll-margin-top:100px}
+#shipmentFilters{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:820px){.pp-grid{grid-template-columns:1fr;gap:22px}.pp-intro p{font-size:16px;margin:14px 0 0}.pp-route{display:none}.pp-shell{max-width:580px}.pp-home h1{font-size:clamp(32px,9vw,48px)}#mis-envios.panel-demo{margin-top:24px}#buscar select{padding-left:7px}}
+@media(max-width:700px){#siteNav .nav-inner{flex-wrap:wrap;gap:4px;padding:8px 0}#siteNav .nav-links{flex-wrap:wrap;gap:2px}#siteNav .nav-links>a:not(.nav-cta){display:inline-flex;padding:8px;font-size:13px}#siteNav .nav-links{display:flex}#siteNav .nav-cta{max-width:100%;overflow-wrap:anywhere}.pp-home,#buscar.pp-box,#mis-envios.panel-demo,.pp-output,#como-funciona,#transportistas{scroll-margin-top:175px}}
+</style>
+<div class="pp-shell">
+<div class="pp-grid">
+<div class="pp-intro">
+<h1>Todos tus envíos.<span>Un solo lugar.</span></h1>
+<p>Rastreá paquetes y contenedores, guardá tus envíos y recibí novedades por correo.</p>
+<svg class="pp-route" viewBox="0 0 340 64" fill="none" stroke="#245de2" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+<path d="M38 35C104 -38 188 99 288 34" stroke-dasharray="5 6" stroke="#88afea"/>
+<path d="M4 22l14-8 14 8v17l-14 8-14-8zM4 22l14 8 14-8M18 30v17M11 18l14 8v7"/>
+<circle cx="163" cy="36" r="7" fill="white"/><circle cx="163" cy="36" r="3" fill="#245de2"/>
+<path d="M312 46s-15-16-15-25a15 15 0 0 1 30 0c0 9-15 25-15 25z" fill="#245de2"/><circle cx="312" cy="21" r="5" stroke="white"/>
+</svg>
 </div>
-  <div id="myShipmentsList">
-    <p style="color:#64748b;">
-      Cargando tus envíos...
-    </p>
-  </div>
-
+<div class="pp-box" id="buscar">
+<div class="pp-switch" role="group" aria-label="Tipo de envío">
+<button type="button" aria-controls="pp-package" aria-pressed="true">Paquete</button>
+<button type="button" aria-controls="contenedores" aria-pressed="false">Contenedor</button>
 </div>
-
-      </div>
-
-      <div class="hero-search" id="buscar">
-        <form id="trackForm">
+<div id="pp-package"><form id="trackForm">
           <div class="field">
             <label for="trackingNumber">Número de seguimiento</label>
             <input id="trackingNumber" type="text" placeholder="Ej: LX294817356UY" autocomplete="off">
@@ -2075,46 +2086,8 @@ body
         </form>
         <p class="hero-note">No hace falta crear una cuenta para hacer una búsqueda.</p>
 
-        <div class="skeleton" id="skeleton">
-          <div class="skel-line w40"></div>
-          <div class="skel-line w90"></div>
-          <div class="skel-line w60"></div>
         </div>
-
-        <div class="result-card" id="resultCard"></div>
-        
-         
-      </div>
-    </div>
-  </section>
-<section class="container-tracking-section scroll-animate" id="contenedores">
-
-  <div class="wrap container-hero">
-
-    <div class="container-hero-copy">
-
-      <span class="container-tag">
-        🚢 Seguimiento marítimo
-      </span>
-
-      <h2>
-        Rastrear contenedor
-        <br>
-        en tiempo real
-      </h2>
-
-      <p class="container-lead">
-        <strong>Todos tus contenedores. Un solo lugar.</strong><br>
-        Consultá su recorrido, naviera, buque, puertos,
-        ETA y movimientos disponibles.
-      </p>
-
-    </div>
-
-
-    <div class="container-search-card">
-
-<form id="containerForm">
+<div id="contenedores" hidden><form id="containerForm">
 
   <div class="field">
     <label for="containerNumber">
@@ -2194,16 +2167,74 @@ body
 </form>
 
 
-      <div
-        class="container-result"
-        id="containerResult"
-      ></div>
+</div>
+</div></div>
+<div class="pp-output"><div class="skeleton" id="skeleton">
+          <div class="skel-line w40"></div>
+          <div class="skel-line w90"></div>
+          <div class="skel-line w60"></div>
+        </div>
 
-    </div>
+        <div class="result-card" id="resultCard"></div>
+        
+         
+</div>
+<div class="pp-output" hidden><div class="container-result" id="containerResult"></div></div>
+<div class="panel-demo" id="mis-envios">
 
+  <p class="panel-demo-greeting" id="myShipmentsGreeting">
+    Mis envíos
+  </p>
+<div class="shipment-filters" id="shipmentFilters">
+  <button type="button" class="shipment-filter active" data-filter="all">
+    Todos
+  </button>
+
+  <button type="button" class="shipment-filter" data-filter="active">
+    Activos
+  </button>
+
+  <button type="button" class="shipment-filter" data-filter="delivered">
+    Entregados
+  </button>
+
+  <button type="button" class="shipment-filter" data-filter="attention">
+    Atención
+  </button>
+</div>
+  <div id="myShipmentsList">
+    <p style="color:#64748b;">
+      Cargando tus envíos...
+    </p>
   </div>
 
-</section>
+</div>
+
+
+</div>
+<script>
+(()=>{
+ const box=document.getElementById('buscar');
+ const buttons=box.querySelectorAll('.pp-switch button');
+ const outputs=document.querySelectorAll('#top .pp-output');
+ function selectMode(mode){
+   buttons.forEach((btn,i)=>{
+     btn.setAttribute('aria-pressed',String(mode===i));
+     document.getElementById(btn.getAttribute('aria-controls')).hidden=i!==mode;
+     outputs[i].hidden=i!==mode;
+   });
+ }
+ buttons.forEach((btn,i)=>btn.addEventListener('click',()=>selectMode(i)));
+ ['trackForm','containerForm'].forEach((id,i)=>document.getElementById(id).addEventListener('submit',()=>selectMode(i),true));
+ function navigate(){
+   if(location.hash==='#contenedores'){selectMode(1);box.scrollIntoView();}
+   if(location.hash==='#buscar')selectMode(0);
+ }
+ window.addEventListener('hashchange',navigate);
+ navigate();
+})();
+</script>
+
   <section class="steps scroll-animate" id="como-funciona">
     <div class="wrap">
       <div class="section-head">
@@ -2229,7 +2260,7 @@ body
     </div>
   </section>
 
-  <section class="carriers-section scroll-animate">
+  <section class="carriers-section scroll-animate" id="transportistas">
     <div class="wrap">
       <div class="section-head">
       <h2>Empresas de transporte compatibles con PackPing</h2>
