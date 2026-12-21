@@ -5073,6 +5073,26 @@ db.auth.getSession().then(({data})=>{if(!notified)session(data.session)}).catch(
 #siteNav.pp-nav #loginBtn.pn-user span{font-size:0}
 #siteNav.pp-nav #loginBtn:not(.pn-user) .nav-user-icon{display:none}
 }
+  #siteNav.pp-nav #loginBtn.pn-user,
+#siteNav.pp-nav #loginBtn.pn-user span,
+#siteNav.pp-nav #loginBtn.pn-user strong {
+  color: #245de2 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  text-transform: capitalize !important;
+  opacity: 1 !important;
+}
+
+#siteNav.pp-nav #loginBtn.pn-user {
+  background: #ffffff !important;
+  border: 1px solid #dce6f5 !important;
+  border-radius: 50px !important;
+}
+
+#siteNav.pp-nav #loginBtn.pn-user:hover {
+  background: #edf4ff !important;
+  border-color: #245de2 !important;
+}
 </style>
 <script>
 (()=>{
