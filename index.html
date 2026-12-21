@@ -4824,6 +4824,216 @@ containerResult.innerHTML = `
 
 })();
 </script>
+  <!-- PackPing · Mis envíos v1 -->
+<style>
+#mis-envios.pp-ready #shipmentFilters,#mis-envios.pp-ready #myShipmentsList,#mis-envios.pp-ready #myShipmentsGreeting,#ppDash [hidden]{display:none!important}
+#ppDash{font:14px/1.45 Inter,system-ui,sans-serif;color:#11284a;text-align:left;overflow-wrap:anywhere}
+#ppDash *{box-sizing:border-box;min-width:0}
+#ppDash button,#ppDash input,#ppDash select{font:inherit;border:1px solid #d7e1ee;background:white;color:#234268;border-radius:10px;padding:10px 13px;margin:0;height:auto;width:auto;cursor:pointer}
+#ppDash button{font-weight:600}
+#ppDash button:hover{background:#edf4ff}
+#ppDash :focus-visible{outline:3px solid #81afff;outline-offset:2px}
+#ppDash .pd-flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#ppDash h2{font:750 28px/1.2 system-ui;letter-spacing:-1px;color:#102547;margin:0}
+#ppDash .pd-add{background:#245de2;color:white;border-color:#245de2}
+#ppDash .pd-add:hover{background:#1846b5}
+#ppDash .pd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}
+#ppDash .pd-grid button{display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center;padding:16px;border-radius:15px;color:#50617b;font-size:13px}
+#ppDash .pd-grid button[aria-pressed=true]{border-color:var(--ink);background:var(--wash);box-shadow:inset 0 0 0 1px var(--ink)}
+#ppDash svg{width:36px;height:36px;padding:8px;background:var(--wash);color:var(--ink);border-radius:11px;grid-row:1/3;grid-column:2}
+#ppDash strong{font-size:28px;color:#102547;line-height:1.3}
+#ppDash input{cursor:text;flex:1 1 260px}
+#ppDash select{max-width:100%}
+#ppDash .pd-link{border:none;background:transparent;color:#2058d4;padding:8px}
+#ppDash .pd-row{display:grid;grid-template-columns:2fr 1.4fr 1.2fr 135px;align-items:center;gap:14px;padding:18px 12px;border-bottom:1px solid #e6edf6}
+#ppDash .pd-head{background:#f5f8fc;border-radius:9px;color:#536784;font-size:12px;font-weight:650;padding:12px;margin-top:20px}
+#ppDash small{display:block;color:#586c86;font-size:13px;margin-top:3px}
+#ppDash .pd-tag{color:var(--ink);background:var(--wash);border-radius:16px;padding:6px 10px;font-size:12px;font-weight:650;justify-self:start}
+#ppDash .pd-tag:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:6px}
+#ppDash .pd-actions{position:relative;display:flex;gap:6px;justify-content:flex-end}
+#ppDash .pd-menu{position:absolute;right:0;top:100%;background:white;box-shadow:0 8px 32px #142a5026;border:1px solid #e0e9f6;border-radius:12px;padding:5px;width:192px;z-index:5}
+#ppDash .pd-row:last-child .pd-menu{bottom:100%;top:auto}
+#ppDash .pd-menu button{display:block;width:100%;text-align:left;border:none;font-size:13px}
+#ppDash .pd-foot{color:#526580;font-size:13px;margin-top:14px}
+#ppDash .pd-empty{text-align:center;padding:30px 0;color:#526580}
+@media(max-width:850px){
+#ppDash .pd-grid{grid-template-columns:1fr 1fr;gap:8px}
+#ppDash .pd-grid button{padding:10px}
+#ppDash .pd-row{grid-template-columns:1fr auto;padding:16px 0;gap:8px}
+#ppDash .pd-head{display:none}
+#ppDash .pd-tag{grid-area:1/2}
+#ppDash .pd-actions{grid-area:3/1/4/3;justify-content:space-between}
+#ppDash .pd-row>div:nth-child(2){grid-column:1/-1}
+#ppDash input,#ppDash select{font-size:16px;width:100%}
+}
+@media(max-width:490px){#ppDash svg{display:none}#ppDash .pd-grid button{grid-template-columns:1fr}#ppDash .pd-row{display:flex;flex-direction:column;align-items:start}#ppDash .pd-actions{width:100%}}
+</style>
+<script>
+(()=>{
+'use strict';
+const host=document.getElementById('mis-envios'), old=document.getElementById('myShipmentsList');
+if(!host||!old||document.getElementById('ppDash'))return;
+const demo=false, samples=[];
+const root=document.createElement('div');
+root.id='ppDash';root.hidden=true;host.prepend(root);
+const cards=[
+ ['Total','#2155c4','#edf4ff','M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7 5l9 5'],
+ ['En tránsito','#a74c08','#fff3df','M2 17V5h12v12H8m-6 0h2m10-9h4l4 5v4h-2m-4 0h-2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
+ ['Entregados','#08734c','#e5f8f0','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 6-6'],
+ ['Atención','#b72d43','#fff0f1','M12 3L2 21h20zM12 9v5m0 3v.3'],
+ ['Otros','#465971','#edf1f6','']
+];
+const tone=i=>'--ink:'+cards[i][1]+';--wash:'+cards[i][2];
+const clean=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function group(s){
+ const k=clean(s).replace(/[ _-]/g,'');
+ if(['delivered','entregado','entregada'].includes(k))return 2;
+ if(/fallido|exception|attemptfail|expired|atencion|sinactualizaciones|incidencia|retenido|demora|devuelto|onhold|excepcion/.test(k))return 3;
+ if(['intransit','entransito','outfordelivery','enreparto','endistribucion'].includes(k))return 1;
+ return 4;
+}
+const names={Delivered:'Entregado',InTransit:'En tránsito',InfoReceived:'Información recibida',OutForDelivery:'En reparto',Pending:'Pendiente',Exception:'Requiere atención',AttemptFail:'Intento fallido',AvailableForPickup:'Disponible para retirar',Expired:'Sin actualizaciones'};
+function normalize(x){
+ const raw=String(x.current_status||'Sin estado');
+ return {...x,status:Object.hasOwn(names,raw)?names[raw]:raw,group:group(raw),carrier:x.carrier||'Sin identificar'};
+}
+root.innerHTML=`<div class="pd-flex"><h2>Mis envíos</h2><button type="button" class="pd-add">＋ Agregar envío</button></div>
+<div class="pd-grid">${cards.slice(0,4).map(([label,,,path],i)=>`<button type="button" style="${tone(i)}"><span>${label}</span><strong>0</strong><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg></button>`).join('')}</div>
+<div class="pd-flex"><input type="search" placeholder="Buscar referencia o número" aria-label="Buscar referencia o número"><select aria-label="Transportista"></select><select aria-label="Estado"></select><button type="button" class="pd-link pd-reset">Limpiar</button></div>
+<div class="pd-row pd-head"><span>Referencia y número</span><span>Transportista</span><span>Estado</span><span style="text-align:right">Acciones</span></div>
+<div class="pd-list"></div><div class="pd-flex pd-foot"><span role="status"></span><button type="button" class="pd-link pd-sync">Actualizar lista</button></div>`;
+const q=s=>root.querySelector(s),search=q('input'),[carrier,state]=root.querySelectorAll('select'),list=q('.pd-list'),info=q('[role=status]'),stats=[...root.querySelectorAll('.pd-grid button')];
+let rows=[],mode=0,uid='',version=0,db,busy=false;
+function options(el,title,values){
+ const prev=el.value;
+ el.replaceChildren(new Option(title,''));
+ [...new Set(values)].sort((a,b)=>a.localeCompare(b,'es')).forEach(v=>el.add(new Option(v,v)));
+ el.value=values.includes(prev)?prev:'';
+}
+function matches(x,mode,carrier,state,query){
+ return (!mode||mode===x.group)&&(!carrier||carrier===x.carrier)&&(!state||state===x.status)&&clean([x.reference_name,x.tracking_number].join(' ')).includes(clean(query));
+}
+function render(){
+ stats.forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(i===mode));
+  b.querySelector('strong').textContent=i?rows.filter(x=>x.group===i).length:rows.length;
+ });
+ let count=0;
+ list.innerHTML=rows.map((x,i)=>{
+  if(!matches(x,mode,carrier.value,state.value,search.value))return '';
+  count++;
+  return `<div class="pd-row" data-i="${i}"><div><b>${esc(x.reference_name||'Sin referencia')}</b><small>${esc(x.tracking_number)}</small></div>
+  <div>${esc(x.carrier)}${x.notifications_enabled&&x.group!==2?'<small>Avisos activos</small>':''}</div>
+  <span class="pd-tag" style="${tone(x.group)}">${esc(x.status)}</span>
+  <div class="pd-actions"><button type="button" class="pd-link" data-do="view">Ver envío</button><button type="button" data-do="more" aria-expanded="false" aria-label="Opciones de ${esc(x.tracking_number)}">•••</button>
+  <div class="pd-menu" hidden><button type="button" data-do="edit">Editar referencia</button><button type="button" data-do="copy">Copiar número</button><button type="button" data-do="remove" style="color:#b72d43">Dejar de seguir</button></div></div></div>`;
+ }).join('')||'<div class="pd-empty">'+(rows.length?'Sin coincidencias. Probá con otros filtros.':'Todavía no guardaste envíos. Rastreá un paquete y activá la campana.')+'</div>';
+ info.textContent=count+' de '+rows.length+' envíos';
+}
+function setData(data){
+ rows=data.map(normalize);
+ options(carrier,'Todos los transportistas',rows.map(x=>x.carrier));
+ options(state,'Todos los estados',rows.map(x=>x.status));
+ render();host.classList.add('pp-ready');root.hidden=false;
+}
+function reset(){mode=0;search.value=carrier.value=state.value='';render()}
+stats.forEach((b,i)=>b.onclick=()=>{mode=i;state.value='';render()});
+search.oninput=carrier.onchange=render;
+state.onchange=()=>{mode=0;render()};
+q('.pd-reset').onclick=reset;
+function close(){
+ root.querySelectorAll('.pd-menu').forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded','false')});
+}
+document.addEventListener('click',e=>{if(!root.contains(e.target))close()});
+root.onkeydown=e=>{if(e.key==='Escape'){const b=q('[aria-expanded=true]');close();b?.focus()}};
+function openForm(x){
+ if(demo){info.textContent=x?'Demo · '+x.tracking_number+' · '+x.status:'Demo · En PackPing se abre el buscador de paquetes.';return}
+ const form=document.getElementById('trackForm'),input=document.getElementById('trackingNumber'),select=document.getElementById('carrier');
+ if(!form||!input||!select){info.textContent='No se encontró el buscador.';return}
+ if(x&&form.querySelector('[type=submit]').disabled){info.textContent='Esperá a que termine la consulta actual.';return}
+ document.querySelector('[aria-controls="pp-package"]')?.click();
+ input.value=x?.tracking_number||'';
+ select.value=x?([...select.options].find(o=>o.value!=='auto'&&clean(x.carrier).startsWith(clean(o.text)))?.value||'auto'):'auto';
+ let hint=document.getElementById('pdSaveHint');
+ if(!hint){
+   hint=document.createElement('p');hint.id='pdSaveHint';
+   hint.textContent='Para guardar el envío, rastrealo y activá la campana del resultado. La campana aparece en envíos sin entregar.';
+   hint.style.cssText='margin:12px 0;color:#174fc8;font-size:14px';
+   form.before(hint);
+ }
+ hint.hidden=Boolean(x);
+ input.focus({preventScroll:true});
+ document.getElementById('buscar')?.scrollIntoView({block:'center'});
+ if(x)form.requestSubmit();
+ else info.textContent='Buscá el paquete y activá la campana para guardarlo.';
+}
+q('.pd-add').onclick=()=>openForm();
+root.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-do]'),was=b?.getAttribute('aria-expanded');close();
+ if(!b||busy)return;
+ const i=Number(b.closest('[data-i]').dataset.i),x=rows[i],op=b.dataset.do;
+ if(op==='more'){b.nextElementSibling.hidden=was==='true';b.setAttribute('aria-expanded',String(was!=='true'));return}
+ if(op==='view')return openForm(x);
+ if(op==='copy'){try{await navigator.clipboard.writeText(x.tracking_number);info.textContent='Número copiado.'}catch{prompt('Copiá el número',x.tracking_number)}return}
+ let ref;
+ if(op==='edit'){
+  ref=prompt('Referencia del envío (hasta 60 caracteres)',x.reference_name||'');
+  if(ref===null)return;
+  ref=ref.trim();
+  if(ref.length>60){info.textContent='La referencia supera los 60 caracteres.';return}
+ }else if(op!=='remove'||!confirm('¿Quitar '+x.tracking_number+' de Mis envíos? Se eliminarán la referencia y los avisos de este envío.'))return;
+ if(demo){if(op==='edit')rows[i].reference_name=ref;else rows.splice(i,1);setData(rows);return}
+ const user=uid;
+ busy=true;
+ try{
+  const table=db.from('followed_shipments');
+  const action=op==='edit'?table.update({reference_name:ref||null,updated_at:new Date().toISOString()}):table.delete();
+  const {error,data}=await action.eq('user_id',user).eq('tracking_number',x.tracking_number).select('tracking_number');
+  if(error||data?.length!==1)throw Error();
+  if(uid!==user)return;
+  await sync();
+  if(typeof loadMyShipments==='function')await loadMyShipments();
+ }catch{info.textContent='No pudimos confirmar el cambio. Actualizá la lista.'}
+ finally{busy=false}
+});
+function clearPanel(){
+ version++;uid='';root.hidden=true;host.classList.remove('pp-ready');
+ rows=[];options(carrier,'Todos los transportistas',[]);options(state,'Todos los estados',[]);reset();
+}
+async function sync(){
+ if(!uid||demo)return;
+ const token=++version,user=uid;
+ try{
+  const all=[];
+  for(let start=0;;){
+   const {data,error,count}=await db.from('followed_shipments').select('tracking_number,carrier,current_status,reference_name,notifications_enabled',{count:'exact'}).eq('user_id',user).order('tracking_number').range(start,start+499);
+   if(token!==version)return;
+   if(error||!data)throw Error();
+   all.push(...data);start+=data.length;
+   if(!data.length||start>=count||count==null)break;
+  }
+  setData(all);
+ }catch{if(token===version){root.hidden=true;host.classList.remove('pp-ready');console.warn('PackPing: se mantiene la lista original.')}} 
+}
+q('.pd-sync').onclick=()=>demo?setData(samples.map(x=>({...x}))):sync();
+if(demo){setData(samples.map(x=>({...x})));return}
+if(typeof supabaseClient==='undefined')return;
+db=supabaseClient;
+let timer;
+function refresh(){clearTimeout(timer);timer=setTimeout(sync,180)}
+new MutationObserver(refresh).observe(old,{childList:true,subtree:true});
+function session(s){
+ const id=s?.user?.id||'';
+ if(id!==uid){clearPanel();uid=id}
+ if(uid)refresh();
+}
+let notified=false;
+db.auth.onAuthStateChange((event,s)=>{notified=true;session(s)});
+db.auth.getSession().then(({data})=>{if(!notified)session(data.session)}).catch(()=>{});
+})();
+</script>
+<!-- Fin PackPing · Mis envíos v1 -->
 </body>
 </html>
 
