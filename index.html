@@ -5034,6 +5034,134 @@ db.auth.getSession().then(({data})=>{if(!notified)session(data.session)}).catch(
 })();
 </script>
 <!-- Fin PackPing · Mis envíos v1 -->
+  <!-- PackPing · Navegación v2 -->
+<style>
+#siteNav.pp-nav{position:sticky;inset:0 0 auto;width:100%;height:auto;padding:0;background:#fff;border-bottom:1px solid #dfe8f4;box-shadow:0 3px 18px #173d7608;z-index:1000;overflow:visible}
+#siteNav.pp-nav *{box-sizing:border-box}
+#siteNav.pp-nav .nav-inner{position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;width:min(1140px,92%);max-width:none;min-height:76px;height:auto;margin:auto;padding:10px 0;gap:18px}
+#siteNav.pp-nav .brand img{display:block;width:154px;height:auto;max-width:100%;max-height:none;object-fit:contain}
+#siteNav.pp-nav .nav-links{display:flex;align-items:center;flex-wrap:nowrap;gap:18px;min-width:0;margin:0;padding:0}
+#siteNav.pp-nav .nav-links>.dot,#siteNav.pp-nav .nav-links>a:not(#loginBtn),#siteNav.pp-nav [hidden]{display:none!important}
+#siteNav.pp-nav :is(button,a){font:600 14px/1.4 Inter,system-ui,sans-serif;text-decoration:none;letter-spacing:normal}
+#siteNav.pp-nav :focus-visible{outline:3px solid #80afff;outline-offset:3px}
+#siteNav.pp-nav button{background:none;border:0;box-shadow:none;cursor:pointer;width:auto;margin:0}
+#siteNav.pp-nav .pn-links{display:flex;align-items:center;gap:4px}
+#siteNav.pp-nav .pn-links :is(a,button),#siteNav.pp-nav #pnToggle{display:flex;align-items:center;gap:7px;color:#465976;padding:11px 13px;border-radius:10px;white-space:nowrap}
+#siteNav.pp-nav .pn-links :is(a,button):hover,#siteNav.pp-nav .pn-links [aria-current],#siteNav.pp-nav .pn-links [aria-expanded=true]{background:#eef4ff;color:#194fc7}
+#siteNav.pp-nav .pn-help{position:relative}
+#siteNav.pp-nav .pn-popup{position:absolute;right:0;top:calc(100% + 10px);min-width:220px;max-width:92vw;padding:7px;border:1px solid #dce6f4;background:white;border-radius:15px;box-shadow:0 14px 36px #1634671a}
+#siteNav.pp-nav .pn-popup a{display:flex;width:100%}
+#siteNav.pp-nav #pnToggle{display:none}
+#siteNav.pp-nav #loginBtn{display:inline-flex;align-items:center;gap:9px;max-width:225px;min-width:0;min-height:42px;border:1px solid #245de2;background:#245de2;color:white;border-radius:12px;padding:10px 17px;margin:0;box-shadow:none;overflow-wrap:anywhere}
+#siteNav.pp-nav #loginBtn.pn-user{background:#fff;border-color:#d9e4f3;color:#17365c;padding:5px 13px 5px 6px;text-transform:capitalize}
+#siteNav.pp-nav #loginBtn.pn-user:before{content:attr(data-initials);display:grid;place-items:center;flex:0 0 33px;height:33px;background:#e5efff;color:#174dc4;border-radius:50%;font:700 13px system-ui}
+#siteNav.pp-nav #loginBtn.pn-user .nav-user-icon{display:none}
+#siteNav.pp-nav #loginBtn:hover{filter:brightness(.96)}
+#siteNav.pp-nav #loginBtn.pn-user:hover{background:#f5f8ff}
+@media(max-width:960px){
+#siteNav.pp-nav .nav-inner{min-height:64px;gap:8px}
+#siteNav.pp-nav .brand img{width:clamp(104px,29vw,140px)}
+#siteNav.pp-nav .nav-links{gap:5px;position:static}
+#siteNav.pp-nav #pnToggle{display:flex;order:3;padding:10px}
+#siteNav.pp-nav #loginBtn{font-size:13px;padding:9px;max-width:38vw}
+#siteNav.pp-nav .pn-links{display:none;position:absolute;top:100%;right:0;width:min(320px,92vw);max-height:75vh;overflow:auto;background:white;border:1px solid #dce6f4;border-radius:16px;padding:9px;box-shadow:0 14px 36px #1634671a}
+#siteNav.pp-nav .pn-links.pn-open{display:block}
+#siteNav.pp-nav .pn-popup{position:static;box-shadow:none;border:none;padding:0 0 0 12px;min-width:0}
+}
+@media(max-width:550px){
+#siteNav.pp-nav #loginBtn.pn-user{font-size:0;gap:0;border:none;padding:4px}
+#siteNav.pp-nav #loginBtn.pn-user span{font-size:0}
+#siteNav.pp-nav #loginBtn:not(.pn-user) .nav-user-icon{display:none}
+}
+</style>
+<script>
+(()=>{
+ const nav=document.getElementById('siteNav');
+ const links=nav?.querySelector('.nav-links');
+ const login=links?.querySelector('#loginBtn');
+ if(!login||nav.classList.contains('pp-nav'))return;
+ const sections=[
+   ['#buscar','buscar','Rastrear'],['#mis-envios','mis-envios','Mis envíos'],
+   ['.carriers-section','transportistas','Transportistas'],['#como-funciona','como-funciona','Cómo rastrear'],
+   ['.faq-section','preguntas','Preguntas frecuentes'],['#contacto','contacto','Contacto']
+ ];
+ const bar=document.createElement('div');
+ bar.className='pn-links';bar.id='pnLinks';
+ const toggle=document.createElement('button');
+ toggle.type='button';toggle.id='pnToggle';
+ toggle.setAttribute('aria-label','Menú de navegación');
+ toggle.setAttribute('aria-controls',bar.id);
+ toggle.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>';
+ const help=document.createElement('div');
+ help.className='pn-help';
+ help.innerHTML='<button type="button" aria-controls="pnHelp" aria-expanded="false">Ayuda <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="pn-popup" id="pnHelp" hidden></div>';
+ const btn=help.firstElementChild,popup=help.lastElementChild;
+ sections.forEach(([selector,id,label],i)=>{
+   const section=document.querySelector(selector);
+   if(!section)return;
+   if(!section.id)section.id=id;
+   const a=document.createElement('a');
+   a.href='#'+section.id;a.textContent=label;
+   (i<3?bar:popup).append(a);
+   a.onclick=e=>{
+     e.preventDefault();
+     closeAll();
+     if(i===0)document.querySelector('[aria-controls="pp-package"]')?.click();
+     if(location.hash!==a.hash)history.pushState(null,'',a.hash);
+     mark();
+     section.style.scrollMarginTop=(nav.offsetHeight+16)+'px';
+     section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+     const dest=i===0?document.getElementById('trackingNumber'):section;
+     if(dest){if(i!==0)dest.tabIndex=-1;dest.focus({preventScroll:true})}
+   };
+ });
+ if(popup.children.length)bar.append(help);
+ links.prepend(toggle,bar);
+ nav.classList.add('pp-nav');
+ function mark(){
+   bar.querySelectorAll('a').forEach(a=>{
+     if(a.hash===location.hash)a.setAttribute('aria-current','location');
+     else a.removeAttribute('aria-current');
+   });
+ }
+ function showHelp(open){popup.hidden=!open;btn.setAttribute('aria-expanded',String(open))}
+ function closeAll(){showHelp(false);toggle.setAttribute('aria-expanded','false');bar.classList.remove('pn-open')}
+ closeAll();mark();
+ toggle.onclick=()=>{const open=!bar.classList.contains('pn-open');closeAll();bar.classList.toggle('pn-open',open);toggle.setAttribute('aria-expanded',String(open))};
+ btn.onclick=()=>showHelp(popup.hidden);
+ document.addEventListener('click',e=>{if(!bar.contains(e.target)&&!toggle.contains(e.target))closeAll()});
+ nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget))closeAll()});
+ nav.addEventListener('keydown',e=>{
+   if(e.key!=='Escape')return;
+   if(!popup.hidden){showHelp(false);btn.focus()}
+   else if(bar.classList.contains('pn-open')){closeAll();toggle.focus()}
+ });
+ window.addEventListener('hashchange',mark);
+ window.addEventListener('resize',closeAll);
+ function initials(text){
+   const words=text.trim().split(/\s+/).filter(Boolean);
+   return [words[0],words.length>1?words[words.length-1]:''].map(w=>Array.from(w||'')[0]||'').join('').toLocaleUpperCase('es');
+ }
+ const originalLabel=login.getAttribute('aria-label');
+ function profile(){
+   const text=login.textContent.trim().replace(/^[^\p{L}\p{N}]+/u,'').trim();
+   const isName=!!text&&!/^(iniciar sesi[oó]n|ingresar|entrar|acceder|registr|cerrar sesi[oó]n|salir|cargando|mi cuenta|login)/i.test(text);
+   login.classList.toggle('pn-user',isName);
+   if(isName){
+     login.dataset.initials=initials(text.split('@')[0].replace(/[._-]+/g,' '))||'P';
+     login.setAttribute('aria-label',originalLabel||'Cuenta de '+text);
+     const node=login.firstChild;
+     if(node?.nodeType===3&&/^\s*👤/.test(node.data))node.data=node.data.replace(/^\s*👤\s*/,'');
+   }else{
+     delete login.dataset.initials;
+     if(originalLabel)login.setAttribute('aria-label',originalLabel);else login.removeAttribute('aria-label');
+   }
+ }
+ new MutationObserver(profile).observe(login,{subtree:true,childList:true,characterData:true});
+ profile();
+})();
+</script>
+<!-- Fin PackPing · Navegación v2 -->
 </body>
 </html>
 
