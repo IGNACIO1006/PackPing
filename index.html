@@ -5244,6 +5244,97 @@ section.replaceChildren(wrap);
 })();
 </script>
 <!-- Fin PackPing · Transportistas -->
+  <!-- PackPing · Secciones inferiores -->
+<style>
+.pp-brands .pc-grid button:nth-child(4) img{height:68px;margin:-10px 0;max-width:124px;object-fit:contain}
+#como-funciona,#estados,#contacto,#resenas,main .faq-section{padding:52px 0;scroll-margin-top:94px}
+:is(#como-funciona,#estados,#contacto,#resenas,main .faq-section)>.wrap,footer .footer-inner{width:min(1140px,92%);max-width:none;margin:auto;padding:0;box-sizing:border-box}
+:is(#como-funciona,#estados,#resenas,main .faq-section) .section-head{margin:0 0 24px;max-width:none}
+:is(#como-funciona,#estados,#resenas,main .faq-section) .section-head h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.035em;line-height:1.2;color:#102547;max-width:none;margin:0}
+#como-funciona .steps-grid,#estados .states-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
+#como-funciona .steps-grid li,#estados .state-card{display:block;background:white;border:1px solid #dce6f4;border-radius:16px;padding:22px;width:auto;min-width:0;box-shadow:0 5px 16px #152e6006}
+#como-funciona .step-index{position:static;display:flex;align-items:center;justify-content:space-between;width:100%;height:auto;padding:0;background:none;color:#245de2;font:700 13px system-ui;margin:0 0 16px}
+#como-funciona svg{width:23px;height:23px;padding:10px;border-radius:13px;background:#edf4ff;box-sizing:content-box}
+#como-funciona li h3,#estados .state-card h3{font-size:17px;color:#11284a;margin:0 0 7px}
+#como-funciona li p,#estados .state-card p{font-size:15px;color:#526580;line-height:1.55;margin:0}
+#estados .state-card{border-top:3px solid var(--tone,#94a3b8)}
+#estados .state-dot{display:none}
+#estados .state-card h3:before{content:'';display:inline-block;background:var(--tone,#94a3b8);height:9px;width:9px;border-radius:50%;margin-right:9px}
+main .faq-section{background:#f5f8fe}
+main .faq-section .wrap{display:grid;grid-template-columns:1fr 2fr;gap:28px}
+main .faq-section .faq-list{display:grid;gap:10px;margin:0;max-width:none}
+main .faq-section details{background:white;border:1px solid #dce6f4;border-radius:13px;padding:0 18px;margin:0}
+main .faq-section summary{font-size:16px;padding:18px 32px 18px 0;cursor:pointer}
+main .faq-section details[open] summary{color:#245de2}
+#contacto .contact-card{margin:0;padding:clamp(22px,4vw,44px);border-radius:20px;background:linear-gradient(115deg,#215ee1,#193fa7)}
+#contacto .contact-action{overflow-wrap:anywhere;min-width:0;box-sizing:border-box}
+#resenas{background:#f7f9fd;padding:34px 0;opacity:1;transform:none}
+#resenas .section-head h2{font-size:24px}
+#resenas .section-head{margin:0}
+#resenas .wrap{display:grid;grid-template-columns:1fr 2fr;gap:16px;align-items:center}
+#resenas .reviews-summary,#resenas .reviews-summary>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#resenas .reviews-summary{justify-content:space-between;padding:0;background:none;border:0;box-shadow:none;margin:0}
+#resenas .reviews-average{font-size:23px}
+#resenas .reviews-summary>div>*{margin:0}
+#resenas .reviews-list{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0;gap:14px;overflow-wrap:anywhere}
+footer .footer-inner,footer .footer-links,footer .footer-links .footer-copy{display:flex;flex-wrap:wrap;align-items:center;gap:18px;justify-content:space-between}
+footer .footer-links a{color:#355175;text-decoration:none}
+footer .footer-links a:hover{text-decoration:underline}
+footer .footer-inner img{width:120px;height:auto}
+@media(max-width:820px){
+#como-funciona,#estados,#contacto,main .faq-section{padding:34px 0}
+#como-funciona .steps-grid,#estados .states-row,main .faq-section .wrap,#resenas .wrap,#contacto .contact-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+main .faq-section .section-head{margin-bottom:6px}
+#contacto .contact-action{width:100%;padding:16px}
+footer .footer-inner{flex-direction:column;text-align:center;gap:10px}
+}
+</style>
+<script>
+(()=>{
+ const q=s=>document.querySelector(s);
+ const set=(el,value)=>{if(el)el.textContent=value};
+ const steps=[
+ ['Pegá el número','Lo encontrás en el correo de confirmación o en el comprobante del envío.','M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h4'],
+ ['Elegí el transportista','Si no sabés quién lo trae, elegí “Detectar automáticamente”.','M2 17V6h12v11H8m-6 0h2m10-8h4l4 5v3h-2m-4 0h-2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
+ ['Consultá el recorrido','Tocá “Rastrear envío” para ver el último movimiento y el historial disponible.','M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0']
+ ];
+ set(q('#como-funciona h2'),'Rastreá tu paquete en 3 pasos');
+ document.querySelectorAll('#como-funciona .steps-grid li').forEach((el,i)=>{
+   if(!steps[i])return;
+   const [name,desc,path]=steps[i];
+   el.innerHTML='<span class="step-index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>PASO 0'+(i+1)+'</span><h3></h3><p></p>';
+   set(el.querySelector('h3'),name);set(el.querySelector('p'),desc);
+ });
+ const states=q('#estados .states-row');
+ if(states){
+   set(q('#estados h2'),'¿Qué significa cada estado?');
+   q('#estados .section-head p')?.remove();
+   const items=[
+    ['Información recibida','El transportista recibió los datos. Falta confirmar el despacho.','#8293ab'],
+    ['En tránsito','El paquete está en camino o pasó por un centro logístico.','#d97706'],
+    ['En el país de destino','El paquete llegó al país y sigue su recorrido.','#245de2'],
+    ['Disponible para retirar','Ya podés retirarlo en el punto indicado por el transportista.','#245de2'],
+    ['Entregado','El transportista confirmó la entrega.','#168353'],
+    ['Requiere atención','Revisá el último movimiento por si hay una demora o tenés que hacer un trámite.','#c8364b']
+   ];
+   states.replaceChildren(...items.map(([title,desc,color])=>{
+     const card=document.createElement('div');card.className='state-card';
+     card.style.setProperty('--tone',color);
+     card.innerHTML='<h3></h3><p></p>';
+     set(card.firstChild,title);set(card.lastChild,desc);return card;
+   }));
+   q('#estados .state-alert')?.remove();
+ }
+ set(q('.faq-section h2'),'Preguntas frecuentes');
+ const reviews=q('#resenas'),main=q('main');
+ if(reviews&&main){
+   set(reviews.querySelector('h2'),'Opiniones sobre PackPing');
+   reviews.querySelector('.section-head p')?.remove();
+   if(main.lastElementChild!==reviews)main.append(reviews);
+ }
+})();
+</script>
+<!-- Fin PackPing · Secciones inferiores -->
 </body>
 </html>
 
