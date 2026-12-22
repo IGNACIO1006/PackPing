@@ -5182,6 +5182,68 @@ db.auth.getSession().then(({data})=>{if(!notified)session(data.session)}).catch(
 })();
 </script>
 <!-- Fin PackPing · Navegación v2 -->
+  <!-- PackPing · Transportistas -->
+<style>
+.carriers-section.pp-brands{padding:clamp(42px,6vw,76px) 0;background:#f5f8fe;scroll-margin-top:96px;opacity:1;transform:none}
+.pp-brands .pc-wrap{width:min(1140px,92%);margin:auto;color:#102547;font-family:Inter,system-ui,sans-serif}
+.pp-brands .pc-wrap h2{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-spacing:-.04em;margin:0;color:#102547}
+.pp-brands .pc-wrap p{color:#4e627d;font-size:16px;line-height:1.55;margin:12px 0 26px}
+.pp-brands .pc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.pp-brands .pc-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:142px;margin:0;padding:16px 6px;background:white;border:1px solid #dce5f3;border-radius:17px;box-shadow:0 5px 16px #152e6007;color:#243e62;cursor:pointer;font:600 14px/1.4 system-ui;transition:transform .18s,border-color .18s,box-shadow .18s}
+.pp-brands .pc-grid button:is(:hover,:focus-visible){transform:translateY(-3px);border-color:#6996f2;box-shadow:0 10px 25px #20478d18;color:#174fc8}
+.pp-brands .pc-grid button:focus-visible{outline:3px solid #afccff;outline-offset:2px}
+.pp-brands .pc-grid button:last-child{background:#eaf1ff;color:#174fc8;border-color:#ccdefe}
+.pp-brands .pc-grid img,.pp-brands .pc-grid svg{display:block;width:76%;height:48px;max-width:116px;object-fit:contain}
+.pp-brands .pc-grid button:nth-child(2) img{max-width:98px}
+.pp-brands .pc-grid button:nth-child(3) img{width:42px}
+.pp-brands .pc-wrap .pc-note{font-size:14px;margin:18px 0 0}
+@media(max-width:850px){.pp-brands .pc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pp-brands .pc-grid button{min-height:114px}.pp-brands .pc-grid button:last-child{grid-column:1/-1;flex-direction:row;min-height:64px}.pp-brands .pc-grid svg{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.pp-brands .pc-grid button{transition:none}.pp-brands .pc-grid button:hover{transform:none}}
+</style>
+<script>
+(()=>{
+const section=document.querySelector('.carriers-section');
+const select=document.getElementById('carrier');
+const input=document.getElementById('trackingNumber');
+const box=document.getElementById('buscar');
+if(!section||!select||!input||!box||section.classList.contains('pp-brands'))return;
+const links=["https://upload.wikimedia.org/wikipedia/commons/a/ac/DHL_Logo.svg","https://upload.wikimedia.org/wikipedia/commons/b/b9/FedEx_Corporation_-_2016_Logo.svg","https://upload.wikimedia.org/wikipedia/commons/6/6b/United_Parcel_Service_logo_2014.svg","https://www.correo.com.uy/documents/20182/25250/logo_institucional_correo_sm.png/be2b08d5-04b2-4662-ba28-b841da4fccd3?t=1774467008969"];
+const brands=['DHL','FedEx','UPS','Correo Uruguayo'];
+const wrap=document.createElement('div');
+wrap.className='pc-wrap';
+wrap.innerHTML='<h2>¿Quién trae tu paquete?</h2><p>Elegí la empresa y completá el número de seguimiento en el buscador.</p><div class="pc-grid"></div><p class="pc-note">¿Usás U-Envíos u otra empresa? Probá la detección automática. La cobertura depende del transportista.</p>';
+const grid=wrap.querySelector('.pc-grid');
+const symbol='<svg viewBox="0 0 48 48" fill="none" stroke="#245de2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" aria-hidden="true"><path d="M5 16V9Q5 5 9 5H16M32 5H39Q43 5 43 9V16M43 32V39Q43 43 39 43H32M16 43H9Q5 43 5 39V32M14 17V31M20 17V31M24 17V31M31 17V31M35 17V31"/></svg>';
+function choose(value){
+ document.querySelector('[aria-controls="pp-package"]')?.click();
+ select.value=value;
+ select.dispatchEvent(new Event('change',{bubbles:true}));
+ input.focus({preventScroll:true});
+ box.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+[...brands,'Detectar automáticamente'].forEach((name,i)=>{
+ const option=[...select.options].find(o=>i===4?o.value==='auto':o.text.trim()===name);
+ if(!option)return;
+ const btn=document.createElement('button');
+ btn.type='button';
+ if(i===4)btn.innerHTML=symbol;
+ else{
+  const img=document.createElement('img');
+  img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+  img.onerror=()=>{img.remove();btn.insertAdjacentHTML('afterbegin',symbol)};
+  img.src=links[i];btn.append(img);
+ }
+ const label=document.createElement('span');label.textContent=name;btn.append(label);
+ btn.onclick=()=>choose(option.value);
+ grid.append(btn);
+});
+if(grid.children.length!==5)return;
+if(!section.id)section.id='transportistas';
+section.classList.add('pp-brands');
+section.replaceChildren(wrap);
+})();
+</script>
+<!-- Fin PackPing · Transportistas -->
 </body>
 </html>
 
